@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Ore Lavorative 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0F1117;
+      color: #E8EAF0;
+      min-height: 100vh;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      background: #0F1117;
+      border-bottom: 1px solid #1E2130;
+      padding: 16px 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .header-label { font-size: 11px; color: #6B7280; letter-spacing: 0.1em; text-transform: uppercase; }
+    .header-title { font-size: 18px; font-weight: 700; color: #E8EAF0; }
+    .total-label { font-size: 11px; color: #6B7280; text-align: right; }
+    .total-value { font-size: 22px; font-weight: 800; color: #60A5FA; text-align: right; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 8px 8px 0 0;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      background: transparent;
+      color: #6B7280;
+      transition: all 0.15s;
+    }
+    .tab.active {
+      background: #1E2130;
+      color: #60A5FA;
+      border-bottom-color: #60A5FA;
+      font-weight: 700;
+    }
+
+    /* CONTENT */
+    .content { background: #1E2130; min-height: calc(100vh - 113px); }
+
+    /* COL HEADERS */
+    .col-headers {
+      display: grid;
+      grid-template-columns: 95px 60px 60px 65px;
+      padding: 8px 12px;
+      background: #161824;
+      border-bottom: 1px solid #2A2E42;
+      position: sticky;
+      top: 113px;
+      z-index: 9;
+    }
+    .col-header { font-size: 11px; color: #6B7280; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+
+    /* DAY ROW */
+    .day-row {
+      display: grid;
+      grid-template-columns: 95px 60px 60px 65px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #252840;
+      align-items: center;
+    }
+    .day-row.weekend { background: #191C2C; }
+
+    .day-cell { display: flex; align-items: center; gap: 5px; }
+    .day-date { font-size: 13px; font-weight: 600; color: #E8EAF0; }
+    .day-date.weekend { color: #9CA3AF; }
+    .day-name { font-size: 10px; color: #6B7280; }
+    .day-name.weekend { color: #60A5FA; font-weight: 600; }
+
+    input[type="time"] {
+      background: transparent;
+      border: none;
+      color: #E8EAF0;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      padding: 0;
+      -webkit-appearance: none;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.4);
+      width: 14px;
+      height: 14px;
+    }
+
+    .hours-cell {
+      font-size: 13px;
+      font-weight: 600;
+      color: #34D399;
+    }
+    .hours-cell.empty { color: #3A3F58; font-weight: 400; }
+
+    /* TOTAL ROW */
+    .month-total {
+      display: grid;
+      grid-template-columns: 95px 60px 60px 65px;
+      padding: 12px;
+      background: #161824;
+      border-top: 2px solid #2A2E42;
+    }
+    .month-total-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      grid-column: 1/4;
+      display: flex;
+      align-items: center;
+    }
+    .month-total-value { font-size: 16px; font-weight: 800; color: #60A5FA; }
+
+    /* SAVE INDICATOR */
+    .save-indicator {
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #3A3F58;
+      text-align: center;
+      transition: color 0.3s;
+    }
+    .save-indicator.saved { color: #34D399; }
+
+    /* EXPORT */
+    .export-btn {
+      display: block;
+      margin: 0 12px 16px;
+      padding: 10px;
+      background: #252840;
+      border: none;
+      border-radius: 8px;
+      color: #9CA3AF;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      width: calc(100% - 24px);
+      text-align: center;
+    }
+    .export-btn:active { background: #2E3350; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-label">Registro ore</div>
+      <div class="header-title">Estate 2026</div>
+    </div>
+    <div>
+      <div class="total-label">Totale generale</div>
+      <div class="total-value" id="grand-total">0h</div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const MONTHS = [
+  { name: "Giugno",    year: 2026, month: 6, days: 30 },
+  { name: "Luglio",    year: 2026, month: 7, days: 31 },
+  { name: "Agosto",    year: 2026, month: 8, days: 31 },
+  { name: "Settembre", year: 2026, month: 9, days: 30 },
+];
+const DAY_NAMES = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+const STORAGE_KEY = "ore_lavorative_2026";
+
+let activeMonth = 0;
+let data = loadData();
+let saveTimer = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  const d = {};
+  MONTHS.forEach(m => {
+    d[m.name] = {};
+    for (let i = 1; i <= m.days; i++) d[m.name][i] = { start: "", end: "" };
+  });
+  return d;
+}
+
+function saveData() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const el = document.getElementById("save-indicator");
+      if (el) {
+        el.textContent = "✓ Salvato";
+        el.classList.add("saved");
+        setTimeout(() => { el.textContent = "I dati vengono salvati automaticamente"; el.classList.remove("saved"); }, 1500);
+      }
+    } catch(e) {}
+  }, 300);
+}
+
+function parseTime(str) {
+  if (!str || !str.includes(":")) return null;
+  const [h, m] = str.split(":").map(Number);
+  if (isNaN(h) || isNaN(m)) return null;
+  return h + m / 60;
+}
+
+function calcHours(start, end) {
+  const s = parseTime(start);
+  const e = parseTime(end);
+  if (s === null || e === null) return null;
+  const diff = e - s;
+  return diff < 0 ? diff + 24 : diff;
+}
+
+function fmt(h) {
+  if (h === null || h === 0) return h === 0 ? "0h" : "";
+  const hrs = Math.floor(h);
+  const mins = Math.round((h - hrs) * 60);
+  return hrs + "h" + (mins > 0 ? String(mins).padStart(2,"0") + "m" : "");
+}
+
+function monthTotal(monthName) {
+  const m = MONTHS.find(x => x.name === monthName);
+  let total = 0;
+  for (let d = 1; d <= m.days; d++) {
+    const row = data[monthName][d];
+    const h = calcHours(row.start, row.end);
+    if (h !== null) total += h;
+  }
+  return total;
+}
+
+function grandTotal() {
+  return MONTHS.reduce((acc, m) => acc + monthTotal(m.name), 0);
+}
+
+function updateTotals() {
+  document.getElementById("grand-total").textContent = fmt(grandTotal()) || "0h";
+  const mt = document.getElementById("month-total-value");
+  if (mt) mt.textContent = fmt(monthTotal(MONTHS[activeMonth].name)) || "0h";
+}
+
+function renderTabs() {
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+  MONTHS.forEach((m, i) => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (i === activeMonth ? " active" : "");
+    btn.textContent = m.name;
+    btn.onclick = () => { activeMonth = i; renderContent(); renderTabs(); };
+    tabsEl.appendChild(btn);
+  });
+}
+
+function renderContent() {
+  const m = MONTHS[activeMonth];
+  const content = document.getElementById("content");
+
+  let html = `
+    <div class="col-headers">
+      <div class="col-header">Giorno</div>
+      <div class="col-header">Inizio</div>
+      <div class="col-header">Fine</div>
+      <div class="col-header">Ore</div>
+    </div>
+  `;
+
+  for (let day = 1; day <= m.days; day++) {
+    const dow = new Date(m.year, m.month - 1, day).getDay();
+    const weekend = dow === 0 || dow === 6;
+    const dayName = DAY_NAMES[dow];
+    const row = data[m.name][day];
+    const hours = calcHours(row.start, row.end);
+    const dayStr = String(day).padStart(2,"0") + "/" + String(m.month).padStart(2,"0");
+
+    html += `
+      <div class="day-row${weekend ? " weekend" : ""}" id="row-${day}">
+        <div class="day-cell">
+          <span class="day-date${weekend ? " weekend" : ""}">${dayStr}</span>
+          <span class="day-name${weekend ? " weekend" : ""}">${dayName}</span>
+        </div>
+        <input type="time" value="${row.start}" data-month="${m.name}" data-day="${day}" data-field="start"
+          onchange="handleInput(this)" oninput="handleInput(this)">
+        <input type="time" value="${row.end}" data-month="${m.name}" data-day="${day}" data-field="end"
+          onchange="handleInput(this)" oninput="handleInput(this)">
+        <div class="hours-cell${hours === null ? " empty" : ""}" id="hours-${day}">
+          ${hours !== null ? fmt(hours) : "—"}
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="month-total">
+      <div class="month-total-label">Totale ${m.name}</div>
+      <div class="month-total-value" id="month-total-value">${fmt(monthTotal(m.name)) || "0h"}</div>
+    </div>
+    <div class="save-indicator" id="save-indicator">I dati vengono salvati automaticamente</div>
+    <button class="export-btn" onclick="exportCSV()">⬇ Esporta CSV</button>
+  `;
+
+  content.innerHTML = html;
+}
+
+function handleInput(el) {
+  const { month, day, field } = el.dataset;
+  data[month][day][field] = el.value;
+
+  const row = data[month][day];
+  const hours = calcHours(row.start, row.end);
+  const hoursEl = document.getElementById("hours-" + day);
+  if (hoursEl) {
+    hoursEl.textContent = hours !== null ? fmt(hours) : "—";
+    hoursEl.className = "hours-cell" + (hours === null ? " empty" : "");
+  }
+
+  updateTotals();
+  saveData();
+}
+
+function exportCSV() {
+  let csv = "Mese,Giorno,Giorno Sett.,Inizio,Fine,Ore Lavorate\n";
+  MONTHS.forEach(m => {
+    for (let day = 1; day <= m.days; day++) {
+      const dow = new Date(m.year, m.month - 1, day).getDay();
+      const dayName = DAY_NAMES[dow];
+      const row = data[m.name][day];
+      const hours = calcHours(row.start, row.end);
+      const dayStr = String(day).padStart(2,"0") + "/" + String(m.month).padStart(2,"0") + "/" + m.year;
+      csv += `${m.name},${dayStr},${dayName},${row.start || ""},${row.end || ""},${hours !== null ? fmt(hours) : ""}\n`;
+    }
+    const total = monthTotal(m.name);
+    csv += `Totale ${m.name},,,,, ${fmt(total)}\n\n`;
+  });
+  csv += `Totale Generale,,,,,${fmt(grandTotal())}\n`;
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ore_lavorative_2026.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Init
+renderTabs();
+renderContent();
+updateTotals();
+</script>
+</body>
+</html>
